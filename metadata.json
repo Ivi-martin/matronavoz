@@ -1,0 +1,6 @@
+{
+  "name": "MatronaVoz",
+  "description": "Traductor médico y de voz para matronas: español, inglés, francés y árabe/marroquí con detección automática, lectura en voz alta, historial y modo sin conexión.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

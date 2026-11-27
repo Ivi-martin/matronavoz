@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">MatronaVoz</string>
+    <string name="tab_translate">Traducir</string>
+    <string name="tab_phrases">Frases</string>
+    <string name="tab_history">Historial</string>
+    <string name="offline_mode_label">Sin conexión</string>
+    <string name="online_mode_label">En línea (IA)</string>
+    <string name="auto_detect_label">Auto-idioma</string>
+    <string name="auto_speak_label">Voz auto</string>
+    <string name="mic_midwife">Habla Matrona</string>
+    <string name="mic_patient">Habla Paciente</string>
+    <string name="mic_stop">Detener</string>
+    <string name="input_placeholder">Escribe un mensaje para traducir...</string>
+    <string name="send_action">Traducir</string>
+    <string name="listen_action">Escuchar</string>
+    <string name="stop_audio_action">Detener voz</string>
+    <string name="show_large_action">Mostrar</string>
+    <string name="copy_action">Copiar</string>
+    <string name="new_session_action">Nueva consulta</string>
+    <string name="permission_mic_needed">Se necesita acceso al micrófono para escuchar y traducir la voz.</string>
+    <string name="permission_grant">Permitir micrófono</string>
+</resources>
