@@ -52,8 +52,24 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import com.example.R
 import com.example.domain.SpeakerRole
+import com.example.domain.SupportedLanguage
 import com.example.ui.components.FullScreenShowDialog
 import com.example.ui.components.OfflineModelsSheet
 import com.example.ui.screens.HistoryScreen
@@ -81,14 +97,32 @@ fun MatronaVozApp(viewModel: MainViewModel = viewModel()) {
         }
     }
 
-    if (state.currentTab != MainTab.TRANSLATE) {
+    var showStartPage by rememberSaveable { mutableStateOf(true) }
+
+    if (!showStartPage && state.currentTab != MainTab.TRANSLATE) {
         BackHandler {
             viewModel.selectTab(MainTab.TRANSLATE)
         }
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val useNavigationRail = maxWidth >= 680.dp
+    AnimatedContent(
+        targetState = showStartPage,
+        label = "startPageTransition"
+    ) { isStart ->
+        if (isStart) {
+            StartHomeScreen(
+                selectedLanguage = state.preferences.selectedPatientLanguage,
+                onSelectLanguageAndEnter = { lang ->
+                    viewModel.selectPatientLanguage(lang)
+                    showStartPage = false
+                },
+                onEnterTranslator = {
+                    showStartPage = false
+                }
+            )
+        } else {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val useNavigationRail = maxWidth >= 680.dp
 
         Scaffold(
             modifier = Modifier
@@ -187,6 +221,8 @@ fun MatronaVozApp(viewModel: MainViewModel = viewModel()) {
                     }
                 }
             }
+        }
+    }
         }
     }
 
@@ -380,6 +416,140 @@ private fun IviMocaFooter() {
                     .padding(horizontal = 10.dp, vertical = 4.dp)
                     .height(20.dp)
             )
+        }
+    }
+}
+
+@Composable
+private fun StartHomeScreen(
+    selectedLanguage: SupportedLanguage,
+    onSelectLanguageAndEnter: (SupportedLanguage) -> Unit,
+    onEnterTranslator: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Color.White
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .widthIn(max = 520.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.img_matronavoz_hero),
+                    contentDescription = "MatronaVoz - Traductor clínico para matronas",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(270.dp)
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "Intérprete instantáneo para consulta y paritorio",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = "Elige el idioma de la paciente o acompañante:",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    SupportedLanguage.patientLanguages.forEach { lang ->
+                        val isSelected = lang == selectedLanguage
+                        Surface(
+                            onClick = { onSelectLanguageAndEnter(lang) },
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.background
+                            },
+                            border = BorderStroke(
+                                width = if (isSelected) 1.5.dp else 1.dp,
+                                color = if (isSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outline
+                                }
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("start_lang_${lang.code}")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(vertical = 12.dp, horizontal = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = lang.flagEmoji,
+                                    style = MaterialTheme.typography.headlineSmall
+                                )
+                                Text(
+                                    text = lang.shortLabel,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Button(
+                    onClick = onEnterTranslator,
+                    shape = MaterialTheme.shapes.large,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(58.dp)
+                        .testTag("start_enter_button")
+                ) {
+                    Text(
+                        text = "Entrar al traductor",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            IviMocaFooter()
         }
     }
 }

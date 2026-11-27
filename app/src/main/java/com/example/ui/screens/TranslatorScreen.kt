@@ -486,16 +486,17 @@ private fun WelcomeEmptyConversation(
         item {
             Surface(
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surface,
+                color = androidx.compose.ui.graphics.Color.White,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_midwife_welcome_1795783804876),
-                    contentDescription = "Ilustración de comunicación entre matrona y paciente",
-                    contentScale = ContentScale.Crop,
+                    painter = painterResource(id = R.drawable.img_matronavoz_hero),
+                    contentDescription = "MatronaVoz - Comunicación para matronas",
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(155.dp)
+                        .height(185.dp)
+                        .padding(8.dp)
                 )
             }
         }
